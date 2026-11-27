@@ -969,7 +969,7 @@
         { role: 'receiver', step: 6, globalNum: 12, title: '接受后在【任务】面板查看', file: '12接受任务后在【任务】面板可以看到.png' }
       ].map((item) => ({
         ...item,
-        src: encodeURI(`./发布者和接收者/${item.file}`)
+        src: `${encodeURI(`./发布者和接收者/${item.file}`)}?v=2`
       }));
 
       const state = {
