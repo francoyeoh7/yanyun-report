@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>燕云十六声 · 多人世界轻社交汇报</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: rgba(18, 18, 22, 0.86);
+      --surface-solid: #121216;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(212, 175, 106, 0.45);
+      --text: #f3f1ec;
+      --text-muted: rgba(243, 241, 236, 0.62);
+      --accent: #d4af6a;
+      --accent-soft: rgba(212, 175, 106, 0.16);
+      --accent-hover: #e6c687;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      --radius: 12px;
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      user-select: none;
+    }
+
+    /* ===== Main Presentation Stage ===== */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #111116 0%, #070709 75%);
+    }
+
+    .slide-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .slide-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      opacity: 1;
+      transition: opacity 180ms ease;
+      pointer-events: none;
+    }
+
+    .slide-img.loading {
+      opacity: 0.35;
+    }
+
+    /* Clickable side zones for easy mouse presentation */
+    .nav-zone {
+      position: fixed;
+      top: 72px;
+      bottom: 72px;
+      width: 12%;
+      min-width: 64px;
+      max-width: 140px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+
+    .nav-zone.prev { left: 0; justify-content: flex-start; padding-left: 18px; }
+    .nav-zone.next { right: 0; justify-content: flex-end; padding-right: 18px; }
+
+    .nav-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(12, 12, 16, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity var(--transition), transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .nav-zone:hover .nav-arrow,
+    body.show-chrome .nav-arrow {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+
+    .nav-zone:hover .nav-arrow {
+      opacity: 1;
+      border-color: var(--border-strong);
+      background: rgba(24, 22, 18, 0.85);
+      color: var(--accent);
+    }
+
+    .nav-zone.disabled {
+      pointer-events: none;
+    }
+
+    .nav-zone.disabled .nav-arrow {
+      opacity: 0 !important;
+    }
+
+    /* ===== Top-Right Quick Action (Prototype Viewer) ===== */
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-proto {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(18, 16, 14, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), opacity var(--transition);
+    }
+
+    .btn-proto:hover {
+      background: rgba(212, 175, 106, 0.22);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-proto:active {
+      transform: translateY(0);
+    }
+
+    .btn-proto .badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ===== Bottom Floating Dock & Progress ===== */
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 25;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9d7e45, var(--accent-hover));
+      transition: width 240ms ease;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    body.show-chrome .bottom-dock,
+    .bottom-dock:hover {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .slide-counter {
+      min-width: 60px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      padding: 0 4px;
+    }
+
+    .slide-counter span {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ===== Shared Fullscreen Modal Backdrop ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 7, 10, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* ===== Prototype Modal ===== */
+    .proto-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 14, 18, 0.92);
+      flex-wrap: wrap;
+    }
+
+    .proto-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-back:hover {
+      background: rgba(212, 175, 106, 0.28);
+    }
+
+    .proto-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .proto-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .proto-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .role-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .role-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .role-tab:hover {
+      color: var(--text);
+    }
+
+    .role-tab.active {
+      background: var(--accent);
+      color: #14110b;
+    }
+
+    .role-tab .count {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .proto-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .mode-btn:hover,
+    .mode-btn.active {
+      border-color: var(--border-strong);
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    /* Prototype Single View */
+    .proto-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .proto-single {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .proto-single.hidden,
+    .proto-grid-wrap.hidden {
+      display: none;
+    }
+
+    .proto-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 68px 10px;
+      overflow: hidden;
+    }
+
+    .proto-img-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .proto-img-wrap.zoomed {
+      cursor: zoom-out;
+      overflow: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .proto-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+      transition: opacity 160ms ease;
+    }
+
+    .proto-img-wrap.zoomed .proto-img {
+      max-width: none;
+      max-height: none;
+      width: 150%;
+      height: auto;
+      margin: auto;
+    }
+
+    .proto-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(18, 18, 22, 0.84);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: all var(--transition);
+    }
+
+    .proto-nav-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      color: var(--accent-hover);
+      background: rgba(212, 175, 106, 0.16);
+    }
+
+    .proto-nav-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .proto-nav-btn.prev { left: 16px; }
+    .proto-nav-btn.next { right: 16px; }
+
+    .proto-caption-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 20px 10px;
+      text-align: center;
+    }
+
+    .role-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .role-pill.publisher {
+      background: rgba(212, 175, 106, 0.18);
+      color: var(--accent-hover);
+      border: 1px solid rgba(212, 175, 106, 0.38);
+    }
+
+    .role-pill.receiver {
+      background: rgba(108, 182, 212, 0.16);
+      color: #9ad8f0;
+      border: 1px solid rgba(108, 182, 212, 0.35);
+    }
+
+    .proto-step-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .proto-step-index {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 6-Step Strip at bottom of Prototype Single View */
+    .step-strip {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 22px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(14, 14, 18, 0.88);
+    }
+
+    .step-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: left;
+      min-width: 0;
+      transition: all var(--transition);
+    }
+
+    .step-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .step-chip.active {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .step-num {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-chip.active .step-num {
+      background: var(--accent);
+      color: #14110b;
+    }
+
+    .step-label {
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Prototype Grid View (6 cards for active role) */
+    .proto-grid-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 24px 28px;
+    }
+
+    .proto-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .proto-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .proto-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .proto-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .proto-card-thumb {
+      aspect-ratio: 16 / 9;
+      background: #0a0a0d;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .proto-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .proto-card-meta {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proto-card-num {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .proto-card-name {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== Slide Overview Modal (15 Slides) ===== */
+    .overview-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .overview-grid-wrap {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 20px 24px 32px;
+    }
+
+    .overview-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .thumb-card {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .thumb-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .thumb-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .thumb-img-box {
+      aspect-ratio: 16 / 9;
+      background: #0a0a0d;
+    }
+
+    .thumb-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-label {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .thumb-card.active .thumb-label {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 200;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, 0.92);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .proto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .proto-header { padding: 10px 12px; }
+      .proto-title-wrap { display: none; }
+      .proto-stage { padding: 10px 44px 8px; }
+      .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proto-grid { grid-template-columns: 1fr; }
+      .step-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 12px 12px; }
+      .top-bar { top: 12px; right: 12px; }
+      .btn-proto { padding: 7px 12px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body class="show-chrome">
+
+  <!-- Main 15-Slide Presentation Stage -->
+  <main class="stage" id="stage">
+    <div class="slide-frame">
+      <img id="slideImg" class="slide-img" src="./1.png" alt="汇报第 1 页" />
+    </div>
+
+    <div class="nav-zone prev" id="zonePrev" title="上一页 (←)">
+      <div class="nav-arrow" aria-label="上一页">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </div>
+
+    <div class="nav-zone next" id="zoneNext" title="下一页 (→ / Space)">
+      <div class="nav-arrow" aria-label="下一页">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- Top-Right Quick Entry to 12 Prototype Screens -->
+  <div class="top-bar">
+    <button class="btn-proto" id="openProtoBtn" type="button" title="打开交互原型图 (快捷键 P)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>交互原型演示</span>
+      <span class="badge">12P</span>
+    </button>
+  </div>
+
+  <!-- Bottom Floating Controls -->
+  <div class="bottom-dock" id="bottomDock">
+    <button class="dock-btn" id="dockPrev" type="button" title="上一页 (←)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="slide-counter" id="slideCounter">1 <span>/ 15</span></div>
+    <button class="dock-btn" id="dockNext" type="button" title="下一页 (→)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="dock-sep"></div>
+    <button class="dock-btn" id="openOverviewBtn" type="button" title="全部页面总览 (快捷键 G)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>总览</span>
+    </button>
+    <button class="dock-btn" id="fullscreenBtn" type="button" title="全屏演示 (快捷键 F)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span>全屏</span>
+    </button>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Prototype Preview Overlay (12 Images: 6 Publisher + 6 Receiver) -->
+  <section class="modal" id="protoModal" aria-hidden="true">
+    <header class="proto-header">
+      <div class="proto-left">
+        <button class="btn-back" id="closeProtoBtn" type="button" title="返回当前汇报页 (Esc)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>返回汇报</span>
+        </button>
+        <div class="proto-title-wrap">
+          <div class="proto-title">玩家奇遇 · 交互原型</div>
+          <div class="proto-sub" id="protoReturnHint">返回后将回到第 1 / 15 页</div>
+        </div>
+      </div>
+
+      <div class="role-tabs" role="tablist">
+        <button class="role-tab active" id="tabPublisher" data-role="publisher" type="button" role="tab">
+          <span>发布任务者视角</span>
+          <span class="count">1–6</span>
+        </button>
+        <button class="role-tab" id="tabReceiver" data-role="receiver" type="button" role="tab">
+          <span>接受任务者视角</span>
+          <span class="count">7–12</span>
+        </button>
+      </div>
+
+      <div class="proto-right">
+        <button class="mode-btn active" id="modeSingleBtn" type="button" title="单图演示">单图演示</button>
+        <button class="mode-btn" id="modeGridBtn" type="button" title="6图平铺总览">网格总览</button>
+      </div>
+    </header>
+
+    <div class="proto-body">
+      <!-- Single Image View -->
+      <div class="proto-single" id="protoSingle">
+        <div class="proto-stage">
+          <button class="proto-nav-btn prev" id="protoPrev" type="button" title="上一张 (←)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="proto-img-wrap" id="protoImgWrap" title="点击放大/还原">
+            <img class="proto-img" id="protoImg" src="" alt="原型预览" />
+          </div>
+
+          <button class="proto-nav-btn next" id="protoNext" type="button" title="下一张 (→)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="proto-caption-bar">
+          <span class="role-pill publisher" id="protoRolePill">发布任务者视角</span>
+          <span class="proto-step-title" id="protoStepTitle"></span>
+          <span class="proto-step-index" id="protoStepIndex"></span>
+        </div>
+
+        <div class="step-strip" id="stepStrip"></div>
+      </div>
+
+      <!-- 6-Card Grid View -->
+      <div class="proto-grid-wrap hidden" id="protoGridWrap">
+        <div class="proto-grid" id="protoGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15-Slide Overview Modal -->
+  <section class="modal" id="overviewModal" aria-hidden="true">
+    <header class="overview-header">
+      <div class="proto-left">
+        <button class="btn-back" id="closeOverviewBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>返回汇报</span>
+        </button>
+        <div class="proto-title">全部汇报页面（15 页）</div>
+      </div>
+      <div class="proto-sub">点击任意页面直接跳转 · 按 Esc 返回</div>
+    </header>
+    <div class="overview-grid-wrap">
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const TOTAL_SLIDES = 15;
+      const SLIDES = Array.from({ length: TOTAL_SLIDES }, (_, i) => ({
+        index: i,
+        num: i + 1,
+        src: `./${i + 1}.png`
+      }));
+
+      const PROTOS = [
+        // 发布任务者视角 (0..5)
+        { role: 'publisher', step: 1, globalNum: 1, title: '发布悬赏', file: '1发布悬赏.png' },
+        { role: 'publisher', step: 2, globalNum: 2, title: '开始摆摊', file: '2开始摆摊.png' },
+        { role: 'publisher', step: 3, globalNum: 3, title: '悬赏详情', file: '3悬赏详情.png' },
+        { role: 'publisher', step: 4, globalNum: 4, title: '多人世界中离开摆摊前往别处', file: '4多人世界中离开摆摊前往别处.png' },
+        { role: 'publisher', step: 5, globalNum: 5, title: '单人世界中收到他人申请', file: '5在单人世界中有人在多人世界领取你的悬赏任务.png' },
+        { role: 'publisher', step: 6, globalNum: 6, title: '对方成功领取悬赏任务', file: '6对方成功领取你的悬赏任务.png' },
+        // 接受任务者视角 (6..11)
+        { role: 'receiver', step: 1, globalNum: 7, title: '公告栏预告玩家奇遇', file: '7在公告栏里告诉你有这个事件.png' },
+        { role: 'receiver', step: 2, globalNum: 8, title: '多人世界发现奇遇摊位', file: '8在多人世界中发现其他玩家摆摊发布的玩家奇遇悬赏.png' },
+        { role: 'receiver', step: 3, globalNum: 9, title: '摊主暂离时的空摊状态', file: '9若玩家暂时不在摊位.png' },
+        { role: 'receiver', step: 4, globalNum: 10, title: '查看悬赏详情', file: '10查看悬赏详情.png' },
+        { role: 'receiver', step: 5, globalNum: 11, title: '接取悬赏自动发送私聊', file: '11接取悬赏会自动发送消息.png' },
+        { role: 'receiver', step: 6, globalNum: 12, title: '接受后在【任务】面板查看', file: '12接受任务后在【任务】面板可以看到.png' }
+      ].map((item) => ({
+        ...item,
+        src: encodeURI(`./发布者和接收者/${item.file}`)
+      }));
+
+      const state = {
+        slideIndex: 0,
+        protoOpen: false,
+        overviewOpen: false,
+        protoIndex: 0,
+        protoMode: 'single', // 'single' | 'grid'
+        zoomed: false
+      };
+
+      // Elements
+      const slideImg = document.getElementById('slideImg');
+      const slideCounter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const zonePrev = document.getElementById('zonePrev');
+      const zoneNext = document.getElementById('zoneNext');
+      const dockPrev = document.getElementById('dockPrev');
+      const dockNext = document.getElementById('dockNext');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      const openProtoBtn = document.getElementById('openProtoBtn');
+      const closeProtoBtn = document.getElementById('closeProtoBtn');
+      const protoModal = document.getElementById('protoModal');
+      const protoReturnHint = document.getElementById('protoReturnHint');
+      const tabPublisher = document.getElementById('tabPublisher');
+      const tabReceiver = document.getElementById('tabReceiver');
+      const modeSingleBtn = document.getElementById('modeSingleBtn');
+      const modeGridBtn = document.getElementById('modeGridBtn');
+      const protoSingle = document.getElementById('protoSingle');
+      const protoGridWrap = document.getElementById('protoGridWrap');
+      const protoGrid = document.getElementById('protoGrid');
+      const protoImgWrap = document.getElementById('protoImgWrap');
+      const protoImg = document.getElementById('protoImg');
+      const protoPrev = document.getElementById('protoPrev');
+      const protoNext = document.getElementById('protoNext');
+      const protoRolePill = document.getElementById('protoRolePill');
+      const protoStepTitle = document.getElementById('protoStepTitle');
+      const protoStepIndex = document.getElementById('protoStepIndex');
+      const stepStrip = document.getElementById('stepStrip');
+
+      const openOverviewBtn = document.getElementById('openOverviewBtn');
+      const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const toastEl = document.getElementById('toast');
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      // Chrome auto-hide on idle
+      let idleTimer = null;
+      function wakeChrome() {
+        document.body.classList.add('show-chrome');
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!state.protoOpen && !state.overviewOpen) {
+            document.body.classList.remove('show-chrome');
+          }
+        }, 2800);
+      }
+
+      ['mousemove', 'mousedown', 'touchstart'].forEach((evt) => {
+        window.addEventListener(evt, wakeChrome, { passive: true });
+      });
+
+      // Image preloader
+      const preloaded = new Set();
+      function preloadSrc(src) {
+        if (!src || preloaded.has(src)) return;
+        preloaded.add(src);
+        const img = new Image();
+        img.src = src;
+      }
+
+      // Render main slide
+      function goSlide(index, updateHash = true) {
+        const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
+        state.slideIndex = clamped;
+        const slide = SLIDES[clamped];
+
+        slideImg.classList.add('loading');
+        slideImg.onload = () => slideImg.classList.remove('loading');
+        slideImg.src = slide.src;
+        slideImg.alt = `汇报第 ${slide.num} 页`;
+
+        slideCounter.innerHTML = `${slide.num} <span>/ ${TOTAL_SLIDES}</span>`;
+        progressFill.style.width = `${(slide.num / TOTAL_SLIDES) * 100}%`;
+        protoReturnHint.textContent = `返回后将回到第 ${slide.num} / ${TOTAL_SLIDES} 页`;
+
+        const isFirst = clamped === 0;
+        const isLast = clamped === TOTAL_SLIDES - 1;
+        zonePrev.classList.toggle('disabled', isFirst);
+        zoneNext.classList.toggle('disabled', isLast);
+        dockPrev.disabled = isFirst;
+        dockNext.disabled = isLast;
+
+        if (updateHash) {
+          history.replaceState(null, '', `#slide-${slide.num}`);
+        }
+
+        // Preload adjacent slides
+        [-1, 1, 2].forEach((offset) => {
+          const target = SLIDES[clamped + offset];
+          if (target) preloadSrc(target.src);
+        });
+      }
+
+      // Prototype Viewer logic
+      function getActiveRole() {
+        return PROTOS[state.protoIndex].role;
+      }
+
+      function renderProto() {
+        const item = PROTOS[state.protoIndex];
+        const isPublisher = item.role === 'publisher';
+
+        tabPublisher.classList.toggle('active', isPublisher);
+        tabReceiver.classList.toggle('active', !isPublisher);
+
+        modeSingleBtn.classList.toggle('active', state.protoMode === 'single');
+        modeGridBtn.classList.toggle('active', state.protoMode === 'grid');
+        protoSingle.classList.toggle('hidden', state.protoMode !== 'single');
+        protoGridWrap.classList.toggle('hidden', state.protoMode !== 'grid');
+
+        // Reset zoom when switching images
+        state.zoomed = false;
+        protoImgWrap.classList.remove('zoomed');
+
+        // Update single view
+        protoImg.style.opacity = '0.4';
+        protoImg.onload = () => { protoImg.style.opacity = '1'; };
+        protoImg.src = item.src;
+        protoImg.alt = item.title;
+
+        protoRolePill.textContent = isPublisher ? '发布任务者视角' : '接受任务者视角';
+        protoRolePill.className = `role-pill ${item.role}`;
+        protoStepTitle.textContent = `${String(item.step).padStart(2, '0')} · ${item.title}`;
+        protoStepIndex.textContent = `总第 ${item.globalNum} / ${PROTOS.length} 张`;
+
+        protoPrev.disabled = state.protoIndex === 0;
+        protoNext.disabled = state.protoIndex === PROTOS.length - 1;
+
+        // Render 6-step strip for current role
+        const roleItems = PROTOS.filter((p) => p.role === item.role);
+        stepStrip.innerHTML = '';
+        roleItems.forEach((p) => {
+          const idx = p.globalNum - 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `step-chip${idx === state.protoIndex ? ' active' : ''}`;
+          btn.innerHTML = `<span class="step-num">${String(p.step).padStart(2, '0')}</span><span class="step-label">${p.title}</span>`;
+          btn.addEventListener('click', () => {
+            state.protoIndex = idx;
+            renderProto();
+          });
+          stepStrip.appendChild(btn);
+        });
+
+        // Render 6-card grid for current role
+        protoGrid.innerHTML = '';
+        roleItems.forEach((p) => {
+          const idx = p.globalNum - 1;
+          const card = document.createElement('div');
+          card.className = `proto-card${idx === state.protoIndex ? ' active' : ''}`;
+          card.innerHTML = `
+            <div class="proto-card-thumb"><img src="${p.src}" alt="${p.title}" loading="lazy" /></div>
+            <div class="proto-card-meta">
+              <span class="proto-card-num">${String(p.step).padStart(2, '0')}</span>
+              <span class="proto-card-name">${p.title}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            state.protoIndex = idx;
+            state.protoMode = 'single';
+            renderProto();
+          });
+          protoGrid.appendChild(card);
+        });
+
+        // Preload adjacent prototypes
+        [-1, 1].forEach((offset) => {
+          const t = PROTOS[state.protoIndex + offset];
+          if (t) preloadSrc(t.src);
+        });
+      }
+
+      function openProto() {
+        closeOverview();
+        state.protoOpen = true;
+        protoModal.classList.add('open');
+        protoModal.setAttribute('aria-hidden', 'false');
+        renderProto();
+      }
+
+      function closeProto() {
+        if (!state.protoOpen) return;
+        state.protoOpen = false;
+        state.zoomed = false;
+        protoImgWrap.classList.remove('zoomed');
+        protoModal.classList.remove('open');
+        protoModal.setAttribute('aria-hidden', 'true');
+        wakeChrome();
+      }
+
+      function switchRole(role) {
+        const currentRole = getActiveRole();
+        if (currentRole === role) return;
+        state.protoIndex = role === 'publisher' ? 0 : 6;
+        renderProto();
+      }
+
+      // Slide Overview Modal
+      let overviewBuilt = false;
+      function buildOverview() {
+        if (overviewBuilt) return;
+        overviewBuilt = true;
+        overviewGrid.innerHTML = '';
+        SLIDES.forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'thumb-card';
+          card.dataset.index = s.index;
+          card.innerHTML = `
+            <div class="thumb-img-box"><img src="${s.src}" alt="第 ${s.num} 页" loading="lazy" /></div>
+            <div class="thumb-label"><span>第 ${s.num} 页</span><span>${s.num} / ${TOTAL_SLIDES}</span></div>
+          `;
+          card.addEventListener('click', () => {
+            goSlide(s.index);
+            closeOverview();
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function openOverview() {
+        closeProto();
+        buildOverview();
+        state.overviewOpen = true;
+        overviewModal.classList.add('open');
+        overviewModal.setAttribute('aria-hidden', 'false');
+        overviewGrid.querySelectorAll('.thumb-card').forEach((card) => {
+          card.classList.toggle('active', Number(card.dataset.index) === state.slideIndex);
+        });
+      }
+
+      function closeOverview() {
+        if (!state.overviewOpen) return;
+        state.overviewOpen = false;
+        overviewModal.classList.remove('open');
+        overviewModal.setAttribute('aria-hidden', 'true');
+        wakeChrome();
+      }
+
+      // Fullscreen toggle
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      // Bind UI clicks
+      zonePrev.addEventListener('click', () => goSlide(state.slideIndex - 1));
+      zoneNext.addEventListener('click', () => goSlide(state.slideIndex + 1));
+      dockPrev.addEventListener('click', () => goSlide(state.slideIndex - 1));
+      dockNext.addEventListener('click', () => goSlide(state.slideIndex + 1));
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+      openProtoBtn.addEventListener('click', openProto);
+      closeProtoBtn.addEventListener('click', closeProto);
+      tabPublisher.addEventListener('click', () => switchRole('publisher'));
+      tabReceiver.addEventListener('click', () => switchRole('receiver'));
+      modeSingleBtn.addEventListener('click', () => { state.protoMode = 'single'; renderProto(); });
+      modeGridBtn.addEventListener('click', () => { state.protoMode = 'grid'; renderProto(); });
+      protoPrev.addEventListener('click', () => {
+        if (state.protoIndex > 0) { state.protoIndex--; renderProto(); }
+      });
+      protoNext.addEventListener('click', () => {
+        if (state.protoIndex < PROTOS.length - 1) { state.protoIndex++; renderProto(); }
+      });
+      protoImgWrap.addEventListener('click', () => {
+        state.zoomed = !state.zoomed;
+        protoImgWrap.classList.toggle('zoomed', state.zoomed);
+      });
+
+      openOverviewBtn.addEventListener('click', openOverview);
+      closeOverviewBtn.addEventListener('click', closeOverview);
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === 'Escape') {
+          if (state.protoOpen) { closeProto(); return; }
+          if (state.overviewOpen) { closeOverview(); return; }
+          return;
+        }
+
+        if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          state.protoOpen ? closeProto() : openProto();
+          return;
+        }
+
+        if (e.key === 'g' || e.key === 'G') {
+          e.preventDefault();
+          state.overviewOpen ? closeOverview() : openOverview();
+          return;
+        }
+
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (state.overviewOpen) return;
+
+        if (state.protoOpen) {
+          if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault();
+            if (state.protoIndex < PROTOS.length - 1) {
+              const prevRole = getActiveRole();
+              state.protoIndex++;
+              renderProto();
+              if (getActiveRole() !== prevRole) showToast('已切换至：接受任务者视角');
+            }
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            if (state.protoIndex > 0) {
+              const prevRole = getActiveRole();
+              state.protoIndex--;
+              renderProto();
+              if (getActiveRole() !== prevRole) showToast('已切换至：发布任务者视角');
+            }
+          }
+          return;
+        }
+
+        // Main deck shortcuts
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+          e.preventDefault();
+          goSlide(state.slideIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+          e.preventDefault();
+          goSlide(state.slideIndex - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goSlide(TOTAL_SLIDES - 1);
+        }
+      });
+
+      // Touch swipe support
+      let touchStartX = 0;
+      let touchStartY = 0;
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length || state.overviewOpen || state.zoomed) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+        if (state.protoOpen) {
+          if (dx < 0 && state.protoIndex < PROTOS.length - 1) { state.protoIndex++; renderProto(); }
+          if (dx > 0 && state.protoIndex > 0) { state.protoIndex--; renderProto(); }
+        } else {
+          if (dx < 0) goSlide(state.slideIndex + 1);
+          if (dx > 0) goSlide(state.slideIndex - 1);
+        }
+      }, { passive: true });
+
+      // Init from URL hash
+      const match = location.hash.match(/^#slide-(\d+)$/);
+      const initial = match ? Number(match[1]) - 1 : 0;
+      goSlide(initial, false);
+      wakeChrome();
+    })();
+  </script>
+</body>
+</html>
