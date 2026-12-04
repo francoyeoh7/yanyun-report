@@ -841,7 +841,7 @@
     <button class="dock-btn" id="dockPrev" type="button" title="上一页 (←)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
-    <div class="slide-counter" id="slideCounter">1 <span>/ 15</span></div>
+    <div class="slide-counter" id="slideCounter">1 <span>/ 16</span></div>
     <button class="dock-btn" id="dockNext" type="button" title="下一页 (→)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
@@ -870,7 +870,7 @@
         </button>
         <div class="proto-title-wrap">
           <div class="proto-title">玩家奇遇 · 交互原型</div>
-          <div class="proto-sub" id="protoReturnHint">返回后将回到第 1 / 15 页</div>
+          <div class="proto-sub" id="protoReturnHint">返回后将回到第 1 / 16 页</div>
         </div>
       </div>
 
@@ -932,7 +932,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           <span>返回汇报</span>
         </button>
-        <div class="proto-title">全部汇报页面（15 页）</div>
+        <div class="proto-title">全部汇报页面（16 页）</div>
       </div>
       <div class="proto-sub">点击任意页面直接跳转 · 按 Esc 返回</div>
     </header>
@@ -948,13 +948,13 @@
       const SLIDE_FILES = [
         '0.png', '1.png', '2.png', '3.png', '4.png',
         '5.png', '6.png', '7.png', '8.png', '9.png',
-        '10.png', '11.png', '11-1.png', '12.png', '13.png'
+        '10.png', '11.png', '11-1.png', '12.png', '12.5.png', '13.png'
       ];
       const TOTAL_SLIDES = SLIDE_FILES.length;
       const SLIDES = SLIDE_FILES.map((file, i) => ({
         index: i,
         num: i + 1,
-        src: `${encodeURI(`./燕云大作业/${file}`)}?v=3`
+        src: `${encodeURI(`./燕云大作业/${file}`)}?v=4`
       }));
 
       const PROTOS = [
