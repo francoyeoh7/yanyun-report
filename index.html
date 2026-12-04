@@ -811,7 +811,7 @@
   <!-- Main 15-Slide Presentation Stage -->
   <main class="stage" id="stage">
     <div class="slide-frame">
-      <img id="slideImg" class="slide-img" src="./1.png" alt="汇报第 1 页" />
+      <img id="slideImg" class="slide-img" src="./%E7%87%95%E4%BA%91%E5%A4%A7%E4%BD%9C%E4%B8%9A/0.png?v=3" alt="汇报第 1 页" />
     </div>
 
     <div class="nav-zone prev" id="zonePrev" title="上一页 (←)">
@@ -945,11 +945,16 @@
 
   <script>
     (() => {
-      const TOTAL_SLIDES = 15;
-      const SLIDES = Array.from({ length: TOTAL_SLIDES }, (_, i) => ({
+      const SLIDE_FILES = [
+        '0.png', '1.png', '2.png', '3.png', '4.png',
+        '5.png', '6.png', '7.png', '8.png', '9.png',
+        '10.png', '11.png', '11-1.png', '12.png', '13.png'
+      ];
+      const TOTAL_SLIDES = SLIDE_FILES.length;
+      const SLIDES = SLIDE_FILES.map((file, i) => ({
         index: i,
         num: i + 1,
-        src: `./${i + 1}.png`
+        src: `${encodeURI(`./燕云大作业/${file}`)}?v=3`
       }));
 
       const PROTOS = [
